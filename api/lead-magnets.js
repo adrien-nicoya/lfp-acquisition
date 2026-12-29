@@ -34,17 +34,39 @@ function metrics(row) {
 }
 
 const INSIGHT_FIELDS = 'spend,impressions,inline_link_clicks,reach,frequency,actions';
+const WINNERS = 3;
+
+// Visuel d'une créa : l'image d'origine pour un static, sinon une miniature 600 px (vidéo, etc.).
+async function visual(cr) {
+  if (!cr?.id) return null;
+  if (cr.image_url) return cr.image_url;
+  try {
+    const url = `https://graph.facebook.com/${VERSION}/${cr.id}?` + new URLSearchParams({
+      fields: 'thumbnail_url', thumbnail_width: '600', thumbnail_height: '600', access_token: env.META_ACCESS_TOKEN });
+    const j = await (await fetch(url)).json();
+    return j.thumbnail_url || cr.thumbnail_url || null;
+  } catch {
+    return cr.thumbnail_url || null;
+  }
+}
 
 async function campaignReport(c, period) {
   const common = { date_preset: period, use_unified_attribution_setting: 'true', limit: '500' };
   const [tot, ads, adList, adsets] = await Promise.all([
     graph(`${c.id}/insights`, { ...common, fields: INSIGHT_FIELDS }),
     graph(`${c.id}/insights`, { ...common, level: 'ad', fields: 'ad_id,ad_name,spend,impressions,inline_link_clicks,actions' }),
-    graph(`${c.id}/ads`, { fields: 'id,name,effective_status', limit: '500' }),
+    graph(`${c.id}/ads`, { fields: 'id,name,effective_status,creative{id,image_url,thumbnail_url}', limit: '500' }),
     c.daily_budget ? Promise.resolve([]) : graph(`${c.id}/adsets`, { fields: 'daily_budget,effective_status', limit: '500' }),
   ]);
   const status = Object.fromEntries(adList.map(a => [a.id, a.effective_status]));
+  const creative = Object.fromEntries(adList.map(a => [a.id, a.creative || {}]));
   const t = tot[0] || {};
+  const rows = ads.map(r => ({ id: r.ad_id, name: r.ad_name, status: status[r.ad_id] || null, ...metrics(r) }))
+    .sort((a, b) => b.spend - a.spend);
+  // Créas gagnantes : les 3 qui ont le plus de leads sur la période (à égalité, la plus grosse dépense).
+  const winners = rows.filter(a => a.leads > 0)
+    .sort((a, b) => b.leads - a.leads || b.spend - a.spend).slice(0, WINNERS);
+  await Promise.all(winners.map(async w => { w.image = await visual(creative[w.id]); }));
   // Budget en centimes chez Meta. Budget de campagne, sinon somme des ensembles actifs.
   const budget = c.daily_budget ? num(c.daily_budget) / 100
     : adsets.filter(s => s.effective_status === 'ACTIVE').reduce((a, s) => a + num(s.daily_budget) / 100, 0) || null;
@@ -60,8 +82,8 @@ async function campaignReport(c, period) {
     reach: num(t.reach),
     frequency: t.frequency ? num(t.frequency) : null,
     ...metrics(t),
-    ads: ads.map(r => ({ id: r.ad_id, name: r.ad_name, status: status[r.ad_id] || null, ...metrics(r) }))
-      .sort((a, b) => b.spend - a.spend),
+    ads: rows,
+    winners,
     adsCount: adList.length,
   };
 }

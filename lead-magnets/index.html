@@ -68,6 +68,28 @@ td.lead{color:var(--accent);font-weight:600}
 .st{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pause);margin-right:8px;vertical-align:1px}
 .st.on{background:var(--accent)}
 .empty{color:var(--muted);padding:18px 20px}
+.head-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.budget{font-size:14px;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--accent);color:var(--accent);white-space:nowrap}
+.budget small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.win-title{padding:18px 20px 0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.wins{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:14px 20px 20px}
+.win{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.win .img{position:relative;aspect-ratio:1/1;background:#141c22}
+.win img{width:100%;height:100%;object-fit:cover;display:block}
+.win .noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
+.rank{position:absolute;top:10px;left:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px}
+.win .body{padding:14px 16px 16px}
+.win .nm{font-weight:600;margin-bottom:10px}
+.win .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:13px;color:var(--muted)}
+.win .nums b{display:block;color:var(--ink);font-size:18px;font-weight:700}
+.win .nums .ld b{color:var(--accent)}
+.others{padding:0 20px 18px;color:var(--muted);font-size:14px}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:14px 20px;color:var(--muted);font-size:14px;font-weight:600}
+summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+@media (max-width:860px){.wins{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.wins{grid-template-columns:1fr}.head-right{align-items:flex-start;flex-direction:row}
+  .win{flex-direction:row}.win .img{width:120px;flex:none;aspect-ratio:auto;min-height:120px}.win .body{padding:12px 14px}.win .nums b{font-size:16px}}
 footer{margin-top:32px;color:var(--muted);font-size:13px}
 </style>
 </head>
@@ -126,7 +148,7 @@ const set=(id,v)=>document.getElementById(id).textContent=v;
 function render(d){
   set('brand',d.config?.name||'LFP Bourse');
   set('title',d.config?.subtitle||'Rapport · Phase Lead Magnets');
-  set('period',LABEL[d.period]||'');
+  set('period',d.period==='maximum'?'':(LABEL[d.period]||''));
   set('stamp','Mis à jour le '+new Date(d.generatedAt).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));
   document.getElementById('notice').innerHTML=(d.errors||[]).map(e=>'Erreur : '+esc(e)).join('<br>');
   const t=d.totals;
@@ -138,6 +160,18 @@ function render(d){
   if(!d.campaigns?.length){box.innerHTML=t?'<div class="camp"><div class="empty">Aucune campagne lead magnet trouvée.</div></div>':'';return}
   box.innerHTML=d.campaigns.map(c=>{
     const on=c.status==='ACTIVE';
+    const wins=c.winners||[], winIds=new Set(wins.map(w=>w.id));
+    const rest=c.ads.filter(a=>!winIds.has(a.id)&&(a.spend>0||a.impressions>0));
+    const restSpend=rest.reduce((s,a)=>s+a.spend,0), restLeads=rest.reduce((s,a)=>s+a.leads,0);
+    const share=c.leads?Math.round(wins.reduce((s,w)=>s+w.leads,0)/c.leads*100):null;
+    const winHtml=wins.length?`<div class="win-title">${wins.length===1?'Créa gagnante':`Les ${wins.length} créas gagnantes`} sur ${int(c.adsCount)} testées${share!=null?` · ${share} % des leads`:''}</div>
+      <div class="wins">${wins.map((w,i)=>`<div class="win">
+        <div class="img">${w.image?`<img src="${esc(w.image)}" alt="Visuel de la créa ${esc(w.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',textContent:'Visuel indisponible'}))">`:'<div class="noimg">Visuel indisponible</div>'}<span class="rank">n°${i+1}</span></div>
+        <div class="body"><div class="nm">${esc(w.name)}</div>
+          <div class="nums"><div class="ld">Leads<b>${int(w.leads)}</b></div><div>CPL<b>${eur(w.cpl)}</b></div>
+          <div>Dépense<b>${eur(w.spend,0)}</b></div><div>CTR<b>${pct(w.ctr)}</b></div></div></div></div>`).join('')}</div>
+      ${rest.length?`<div class="others">${rest.length===1?'L\'autre créa':`Les ${rest.length} autres créas`} (${rest.map(a=>esc(a.name)).join(', ')}) : ${eur(restSpend)} dépensés, ${int(restLeads)} lead${restLeads>1?'s':''}.</div>`:''}`
+      :'<div class="empty">Aucun lead sur cette période.</div>';
     const rows=c.ads.filter(a=>a.spend>0||a.impressions>0).map(a=>`<tr>
       <td><span class="st${a.status==='ACTIVE'?' on':''}" title="${a.status==='ACTIVE'?'Active':'En pause'}"></span>${esc(a.name)}</td>
       <td>${eur(a.spend)}</td><td class="lead">${int(a.leads)}</td><td>${int(a.impressions)}</td><td>${int(a.clicks)}</td>
@@ -146,13 +180,15 @@ function render(d){
       <div class="camp-head"><div>
         ${c.zone?`<div class="zone">${esc(c.zone)}</div>`:''}
         <h3>${esc(c.title)}</h3>
-        <div class="meta">Lancée le ${c.startTime?dlong(c.startTime):'–'} · ${int(c.adsCount)} créas${c.dailyBudget?` · budget ${eur(c.dailyBudget,0)} / jour`:''}</div>
-      </div><span class="badge${on?'':' off'}">${on?'ACTIVE':'EN PAUSE'}</span></div>
+        <div class="meta">Lancée le ${c.startTime?dlong(c.startTime):'–'} · ${int(c.adsCount)} créas testées</div>
+      </div><div class="head-right"><span class="badge${on?'':' off'}">${on?'ACTIVE':'EN PAUSE'}</span>
+        ${c.dailyBudget?`<span class="budget"><small>Budget quotidien</small>${eur(c.dailyBudget,0)} / jour</span>`:''}</div></div>
       <div class="camp-kpis">
         <span>Dépense <b>${eur(c.spend,0)}</b></span><span>Leads <b>${int(c.leads)}</b></span><span>CPL <b>${eur(c.cpl)}</b></span>
         <span>Reach <b>${int(c.reach)}</b></span><span>Fréquence <b>${c.frequency==null?'–':c.frequency.toLocaleString('fr-FR',{maximumFractionDigits:2})}</b></span>
       </div>
-      <div class="tbl">${rows?`<table><thead><tr><th>Créa</th><th>Dépense</th><th>Leads</th><th>Impressions</th><th>Clics</th><th>CTR</th><th>CPM</th><th>CPL</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">Aucune diffusion sur cette période.</div>'}</div>
+      ${winHtml}
+      ${rows?`<details><summary>Voir le détail des ${c.ads.filter(a=>a.spend>0||a.impressions>0).length} créas</summary><div class="tbl"><table><thead><tr><th>Créa</th><th>Dépense</th><th>Leads</th><th>Impressions</th><th>Clics</th><th>CTR</th><th>CPM</th><th>CPL</th></tr></thead><tbody>${rows}</tbody></table></div></details>`:''}
     </article>`}).join('');
 }
 
