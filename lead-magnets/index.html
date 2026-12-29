@@ -160,9 +160,7 @@ function render(d){
   if(!d.campaigns?.length){box.innerHTML=t?'<div class="camp"><div class="empty">Aucune campagne lead magnet trouvée.</div></div>':'';return}
   box.innerHTML=d.campaigns.map(c=>{
     const on=c.status==='ACTIVE';
-    const wins=c.winners||[], winIds=new Set(wins.map(w=>w.id));
-    const rest=c.ads.filter(a=>!winIds.has(a.id)&&(a.spend>0||a.impressions>0));
-    const restSpend=rest.reduce((s,a)=>s+a.spend,0), restLeads=rest.reduce((s,a)=>s+a.leads,0);
+    const wins=c.winners||[];
     const share=c.leads?Math.round(wins.reduce((s,w)=>s+w.leads,0)/c.leads*100):null;
     const winHtml=wins.length?`<div class="win-title">${wins.length===1?'Créa gagnante':`Les ${wins.length} créas gagnantes`} sur ${int(c.adsCount)} testées${share!=null?` · ${share} % des leads`:''}</div>
       <div class="wins">${wins.map((w,i)=>`<div class="win">
@@ -170,7 +168,7 @@ function render(d){
         <div class="body"><div class="nm">${esc(w.name)}</div>
           <div class="nums"><div class="ld">Leads<b>${int(w.leads)}</b></div><div>CPL<b>${eur(w.cpl)}</b></div>
           <div>Dépense<b>${eur(w.spend,0)}</b></div><div>CTR<b>${pct(w.ctr)}</b></div></div></div></div>`).join('')}</div>
-      ${rest.length?`<div class="others">${rest.length===1?'L\'autre créa':`Les ${rest.length} autres créas`} (${rest.map(a=>esc(a.name)).join(', ')}) : ${eur(restSpend)} dépensés, ${int(restLeads)} lead${restLeads>1?'s':''}.</div>`:''}`
+`
       :'<div class="empty">Aucun lead sur cette période.</div>';
     const rows=c.ads.filter(a=>a.spend>0||a.impressions>0).map(a=>`<tr>
       <td><span class="st${a.status==='ACTIVE'?' on':''}" title="${a.status==='ACTIVE'?'Active':'En pause'}"></span>${esc(a.name)}</td>
@@ -183,10 +181,6 @@ function render(d){
         <div class="meta">Lancée le ${c.startTime?dlong(c.startTime):'–'} · ${int(c.adsCount)} créas testées</div>
       </div><div class="head-right"><span class="badge${on?'':' off'}">${on?'ACTIVE':'EN PAUSE'}</span>
         ${c.dailyBudget?`<span class="budget"><small>Budget quotidien</small>${eur(c.dailyBudget,0)} / jour</span>`:''}</div></div>
-      <div class="camp-kpis">
-        <span>Dépense <b>${eur(c.spend,0)}</b></span><span>Leads <b>${int(c.leads)}</b></span><span>CPL <b>${eur(c.cpl)}</b></span>
-        <span>Reach <b>${int(c.reach)}</b></span><span>Fréquence <b>${c.frequency==null?'–':c.frequency.toLocaleString('fr-FR',{maximumFractionDigits:2})}</b></span>
-      </div>
       ${winHtml}
       ${rows?`<details><summary>Voir le détail des ${c.ads.filter(a=>a.spend>0||a.impressions>0).length} créas</summary><div class="tbl"><table><thead><tr><th>Créa</th><th>Dépense</th><th>Leads</th><th>Impressions</th><th>Clics</th><th>CTR</th><th>CPM</th><th>CPL</th></tr></thead><tbody>${rows}</tbody></table></div></details>`:''}
     </article>`}).join('');
