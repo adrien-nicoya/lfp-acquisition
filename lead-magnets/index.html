@@ -83,6 +83,10 @@ td.lead{color:var(--accent);font-weight:600}
 .win .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:13px;color:var(--muted)}
 .win .nums b{display:block;color:var(--ink);font-size:18px;font-weight:700}
 .win .nums .ld b{color:var(--accent)}
+.lines{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+.lines div{display:flex;justify-content:space-between;padding:3px 0}
+.lines dt{color:var(--muted)}
+.lines dd{margin:0;font-weight:600}
 .others{padding:0 20px 18px;color:var(--muted);font-size:14px}
 details{border-top:1px solid var(--line)}
 summary{cursor:pointer;padding:14px 20px;color:var(--muted);font-size:14px;font-weight:600}
@@ -167,7 +171,8 @@ function render(d){
         <div class="img">${w.image?`<img src="${esc(w.image)}" alt="Visuel de la créa ${esc(w.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',textContent:'Visuel indisponible'}))">`:'<div class="noimg">Visuel indisponible</div>'}<span class="rank">n°${i+1}</span></div>
         <div class="body"><div class="nm">${esc(w.name)}</div>
           <div class="nums"><div class="ld">Leads<b>${int(w.leads)}</b></div><div>CPL<b>${eur(w.cpl)}</b></div>
-          <div>Dépense<b>${eur(w.spend,0)}</b></div><div>CTR<b>${pct(w.ctr)}</b></div></div></div></div>`).join('')}</div>
+          <div>Dépense<b>${eur(w.spend)}</b></div><div>CTR<b>${pct(w.ctr)}</b></div></div>
+          <dl class="lines"><div><dt>Impressions</dt><dd>${int(w.impressions)}</dd></div><div><dt>Clics</dt><dd>${int(w.clicks)}</dd></div><div><dt>CPM</dt><dd>${eur(w.cpm,1)}</dd></div></dl></div></div>`).join('')}</div>
 `
       :'<div class="empty">Aucun lead sur cette période.</div>';
     const rows=c.ads.filter(a=>a.spend>0||a.impressions>0).map(a=>`<tr>
