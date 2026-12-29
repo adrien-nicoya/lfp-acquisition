@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lead Magnets — LFP Bourse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Charte LFP, comme le dashboard acquisition */
+  --paper:#090d12; --surface:#0f161c; --ink:#f4f5f2; --muted:#aab3b7; --line:#1f2a31;
+  --accent:#2aeda6; --accent-ink:#03110b; --accent-soft:#0d2a20;
+  --warn-bg:#2a2208; --warn-ink:#ffd58a; --pause:#3a3f44;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 64px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{color:var(--accent);font-weight:600;font-size:14px;margin:0 0 4px}
+h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em}
+.period{color:var(--muted);font-size:14px;margin-top:4px}
+.refresh{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.stamp{color:var(--muted);font-size:13px;text-align:right}
+button{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#btn{color:var(--accent-ink);background:var(--accent)}
+#btn:disabled{opacity:.6;cursor:progress}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:none;animation:r .8s linear infinite}
+#btn:disabled .spin{display:inline-block}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.periods{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:3px}
+.periods button{background:transparent;color:var(--muted);padding:7px 12px;font-size:13px;border-radius:6px}
+.periods button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.notice{margin-top:18px;padding:12px 16px;border-radius:8px;background:var(--warn-bg);color:var(--warn-ink);font-size:14px}
+.notice:empty{display:none}
+section{margin-top:36px}
+h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi{padding:16px 18px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+.kpi .k{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.kpi .v{font-size:26px;font-weight:700;margin-top:6px;letter-spacing:-.01em}
+.kpi .d{color:var(--muted);font-size:13px;margin-top:2px}
+.kpi.hl{background:var(--accent);color:var(--accent-ink)}
+.kpi.hl .k,.kpi.hl .d{color:#0b5c40}
+@media (max-width:980px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi:nth-child(4){border-left:0}.kpi:nth-child(n+4){border-top:1px solid var(--line)}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi{border-left:1px solid var(--line)!important;border-top:1px solid var(--line)}.kpi:nth-child(odd){border-left:0!important}.kpi:nth-child(-n+2){border-top:0}.wrap{padding:20px 16px 48px}}
+.camp{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-top:16px;overflow:hidden}
+.camp-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.zone{color:var(--accent);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.camp h3{margin:2px 0 4px;font-size:18px;font-weight:700}
+.camp .meta{color:var(--muted);font-size:13px}
+.badge{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.06em;padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.off{background:var(--pause);color:var(--ink)}
+.camp-kpis{display:flex;flex-wrap:wrap;gap:8px 28px;padding:14px 20px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.camp-kpis b{color:var(--ink);font-weight:600}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 14px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:200px}
+th{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+tbody tr+tr td{border-top:1px solid var(--line)}
+td.lead{color:var(--accent);font-weight:600}
+.st{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pause);margin-right:8px;vertical-align:1px}
+.st.on{background:var(--accent)}
+.empty{color:var(--muted);padding:18px 20px}
+footer{margin-top:32px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="brand" id="brand">LFP Bourse</p>
+      <h1 id="title">Rapport · Phase Lead Magnets</h1>
+      <div class="period" id="period"></div>
+    </div>
+    <div class="refresh">
+      <div class="periods" role="group" aria-label="Période">
+        <button type="button" data-p="maximum" aria-pressed="true">Depuis le lancement</button>
+        <button type="button" data-p="last_7d" aria-pressed="false">7 derniers jours</button>
+        <button type="button" data-p="yesterday" aria-pressed="false">Hier</button>
+        <button type="button" data-p="today" aria-pressed="false">Aujourd'hui</button>
+      </div>
+      <div class="stamp" id="stamp">Chargement…</div>
+      <button id="btn" type="button"><span class="spin"></span>Mettre à jour</button>
+    </div>
+  </header>
+  <div class="notice" id="notice"></div>
+
+  <section aria-labelledby="h-all">
+    <h2 id="h-all">Vue d'ensemble · toutes les campagnes lead magnet</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="k">Dépense</div><div class="v" id="k-spend">–</div><div class="d" id="k-spend-d"></div></div>
+      <div class="kpi"><div class="k">Impressions</div><div class="v" id="k-imp">–</div><div class="d">expositions</div></div>
+      <div class="kpi"><div class="k">CPM moyen</div><div class="v" id="k-cpm">–</div><div class="d">coût / 1 000 imp.</div></div>
+      <div class="kpi"><div class="k">Clics vers page</div><div class="v" id="k-clk">–</div><div class="d" id="k-clk-d"></div></div>
+      <div class="kpi"><div class="k">Leads</div><div class="v" id="k-leads">–</div><div class="d">leads site web</div></div>
+      <div class="kpi hl"><div class="k">CPL moyen</div><div class="v" id="k-cpl">–</div><div class="d">coût par lead</div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-camp">
+    <h2 id="h-camp">Détail par campagne</h2>
+    <div id="camps"></div>
+  </section>
+
+  <footer id="foot">Source : Meta Ads, compte AM00-327. Leads déclarés par Meta, attribution réglée sur chaque campagne (7 jours clic, 1 jour vue).</footer>
+</div>
+
+<script>
+const nf=new Intl.NumberFormat('fr-FR');
+const eur=(n,d=2)=>n==null?'–':n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d});
+const int=n=>n==null?'–':nf.format(n);
+const pct=n=>n==null?'–':(n*100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
+const dlong=s=>new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Paris'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LABEL={maximum:'Depuis le lancement',last_7d:'7 derniers jours (hors aujourd\'hui)',yesterday:'Hier',today:'Aujourd\'hui (journée en cours)'};
+let period='maximum';
+const set=(id,v)=>document.getElementById(id).textContent=v;
+
+function render(d){
+  set('brand',d.config?.name||'LFP Bourse');
+  set('title',d.config?.subtitle||'Rapport · Phase Lead Magnets');
+  set('period',LABEL[d.period]||'');
+  set('stamp','Mis à jour le '+new Date(d.generatedAt).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));
+  document.getElementById('notice').innerHTML=(d.errors||[]).map(e=>'Erreur : '+esc(e)).join('<br>');
+  const t=d.totals;
+  set('k-spend',t?eur(t.spend,0):'–'); set('k-spend-d',t&&t.dailyBudget?`${eur(t.dailyBudget,0)} / jour de budget`:'');
+  set('k-imp',t?int(t.impressions):'–'); set('k-cpm',t?eur(t.cpm,1):'–');
+  set('k-clk',t?int(t.clicks):'–'); set('k-clk-d',t?`CTR moyen ${pct(t.ctr)}`:'');
+  set('k-leads',t?int(t.leads):'–'); set('k-cpl',t?eur(t.cpl):'–');
+  const box=document.getElementById('camps');
+  if(!d.campaigns?.length){box.innerHTML=t?'<div class="camp"><div class="empty">Aucune campagne lead magnet trouvée.</div></div>':'';return}
+  box.innerHTML=d.campaigns.map(c=>{
+    const on=c.status==='ACTIVE';
+    const rows=c.ads.filter(a=>a.spend>0||a.impressions>0).map(a=>`<tr>
+      <td><span class="st${a.status==='ACTIVE'?' on':''}" title="${a.status==='ACTIVE'?'Active':'En pause'}"></span>${esc(a.name)}</td>
+      <td>${eur(a.spend)}</td><td class="lead">${int(a.leads)}</td><td>${int(a.impressions)}</td><td>${int(a.clicks)}</td>
+      <td>${pct(a.ctr)}</td><td>${eur(a.cpm,1)}</td><td>${eur(a.cpl)}</td></tr>`).join('');
+    return `<article class="camp">
+      <div class="camp-head"><div>
+        ${c.zone?`<div class="zone">${esc(c.zone)}</div>`:''}
+        <h3>${esc(c.title)}</h3>
+        <div class="meta">Lancée le ${c.startTime?dlong(c.startTime):'–'} · ${int(c.adsCount)} créas${c.dailyBudget?` · budget ${eur(c.dailyBudget,0)} / jour`:''}</div>
+      </div><span class="badge${on?'':' off'}">${on?'ACTIVE':'EN PAUSE'}</span></div>
+      <div class="camp-kpis">
+        <span>Dépense <b>${eur(c.spend,0)}</b></span><span>Leads <b>${int(c.leads)}</b></span><span>CPL <b>${eur(c.cpl)}</b></span>
+        <span>Reach <b>${int(c.reach)}</b></span><span>Fréquence <b>${c.frequency==null?'–':c.frequency.toLocaleString('fr-FR',{maximumFractionDigits:2})}</b></span>
+      </div>
+      <div class="tbl">${rows?`<table><thead><tr><th>Créa</th><th>Dépense</th><th>Leads</th><th>Impressions</th><th>Clics</th><th>CTR</th><th>CPM</th><th>CPL</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">Aucune diffusion sur cette période.</div>'}</div>
+    </article>`}).join('');
+}
+
+async function load(){
+  const btn=document.getElementById('btn'); btn.disabled=true;
+  set('stamp','Mise à jour…');
+  try{
+    const r=await fetch('/api/lead-magnets?period='+encodeURIComponent(period),{cache:'no-store'});
+    if(!(r.headers.get('content-type')||'').includes('application/json')) throw new Error('no-api');
+    render(await r.json());
+  }catch(e){ set('stamp','Données indisponibles'); document.getElementById('notice').textContent='Impossible de joindre l\'API du dashboard.'; }
+  finally{ btn.disabled=false; }
+}
+document.getElementById('btn').addEventListener('click',load);
+document.querySelectorAll('.periods button').forEach(b=>b.addEventListener('click',()=>{
+  period=b.dataset.p;
+  document.querySelectorAll('.periods button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  load();
+}));
+load();
+</script>
+</body>
+</html>
